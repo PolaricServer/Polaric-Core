@@ -23,7 +23,8 @@ import java.util.*;
 import java.util.concurrent.*;
 import io.javalin.websocket.*; 
 import java.util.function.*;
-
+import java.net.InetSocketAddress;
+import java.net.SocketAddress;
 
 /**
  * Abstract base class for websocket services.
@@ -69,6 +70,37 @@ public abstract class WsNotifier extends ServerBase implements SesNotifier {
         public long nIn()         { return _nIn; }
         public long nOut()        { return _nOut; }
         public boolean isMobile() { return _mobile; }
+        
+        
+
+        public String clientIp() {
+            var ip = _ctx.header("X-Forwarded-For");
+            if (ip != null && !ip.isBlank()) 
+                return cleanIp(ip.split(",")[0]);
+
+            SocketAddress remote = _ctx.session.getRemoteSocketAddress();
+            if (remote instanceof InetSocketAddress inet) 
+                return cleanIp(inet.getAddress().getHostAddress());
+
+            return remote != null ? cleanIp(remote.toString()) : "unknown-ip";
+        }
+
+        
+        private String cleanIp(String rawIp) {
+            String ip = rawIp.trim();
+            if (ip.startsWith("[")) {
+                int closingBracket = ip.indexOf(']');
+                if (closingBracket > 0) 
+                    ip = ip.substring(1, closingBracket);
+            }
+            int zoneIndex = ip.indexOf('%');
+            if (zoneIndex > 0) 
+                ip = ip.substring(0, zoneIndex);
+
+            return ip;
+        }
+
+
          
         /** Send message back to client. */
         public void send(String msg) {
