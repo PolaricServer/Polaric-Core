@@ -27,6 +27,7 @@ import org.pac4j.core.context.WebContext;
 import org.pac4j.core.config.Config;
 import org.pac4j.core.profile.ProfileManager;
 import org.pac4j.core.profile.CommonProfile;
+import org.pac4j.core.util.Pac4jConstants;
 import org.pac4j.jee.context.session.*;
 import org.pac4j.javalin.*;
 import java.util.Optional;
@@ -156,9 +157,13 @@ public class AuthService {
       if (!_disableLogin) {
         routes.post("/directLogin", ctx -> { directLogin(ctx); }); // Indicate login success
         routes.after("/directLogin", ctx -> {
-                if ("POST".equals(ctx.method().name()))
-                    if (ctx.statusCode() >= 400)
-                      _log.log("Failed login from: "+ipAddr(ctx));
+                if ("POST".equals(ctx.method().name()) && ctx.statusCode() >= 400) {
+                    var username = new JavalinWebContext(ctx).getRequestParameter(Pac4jConstants.USERNAME);
+                    _log.log("Failed login from: "+ipAddr(ctx) +
+                        username.filter(u -> !u.isBlank())
+                            .map(u -> ", userid="+u.replaceAll("[\\p{C}\\p{Zl}\\p{Zp}]", "?"))
+                            .orElse(""));
+                }
             });
       }
 
