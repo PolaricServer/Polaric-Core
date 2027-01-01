@@ -1,5 +1,5 @@
 /* 
- * Copyright (C) 2017-2026 by LA7ECA, Øyvind Hanssen (ohanssen@acm.org)
+ * Copyright (C) 2017-2027 by LA7ECA, Øyvind Hanssen (ohanssen@acm.org)
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -71,14 +71,14 @@ public class AuthService {
     
     
     public AuthService(ServerConfig conf, boolean disableLogin) {
-       _conf = conf; 
-       _disableLogin = disableLogin;
-       
+        _conf = conf;
+        _disableLogin = disableLogin;
+
         _allowOrigin = conf.getProperty("httpserver.alloworigin", ".*");
         _dkeyFile    = conf.getProperty("httpserver.keyfile",     "/etc/polaric-aprsd/keys/peers");
         
         if (!disableLogin) {
-           _log         = new Logfile(conf, conf.getProperty("httpserver.authlogfile", "/var/log/polaric/auth.log"));
+           _log         = new Logfile(conf, "auth", conf.getProperty("httpserver.authlogfile", "/var/log/polaric/auth.log"));
            _userFile    = conf.getProperty("httpserver.userfile",    "/var/lib/polaric/users.dat");
            _groupFile   = conf.getProperty("httpserver.groupfile",   "/etc/polaric-aprsd/groups");
            _passwdFile  = conf.getProperty("httpserver.passwdfile",  "/etc/polaric-aprsd/passwd");
@@ -153,9 +153,15 @@ public class AuthService {
       routes.before("/hmacTest",   AuthService::getAuthInfo);
       routes.before("/authStatus", AuthService::getAuthInfo);
       
-      if (!_disableLogin)
+      if (!_disableLogin) {
         routes.post("/directLogin", ctx -> { directLogin(ctx); }); // Indicate login success
-      
+        routes.after("/directLogin", ctx -> {
+                if ("POST".equals(ctx.method().name()))
+                    if (ctx.statusCode() >= 400)
+                      _log.log("Failed login from: "+ipAddr(ctx));
+            });
+      }
+
       routes.get("/authStatus",   AuthService::authStatus);        // Return authorisation status
       routes.get("/authStatus2",  AuthService::authStatus);        // Return authorisation status without authentication
       });
