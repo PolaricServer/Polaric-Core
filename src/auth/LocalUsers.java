@@ -1,5 +1,5 @@
 /* 
- * Copyright (C) 2018-25 by Øyvind Hanssen (ohanssen@acm.org)
+ * Copyright (C) 2018-27 by Øyvind Hanssen (ohanssen@acm.org)
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -160,7 +160,7 @@ public class LocalUsers implements UserDb
     
     public synchronized 
     User add (String userid, String name, boolean admin, boolean suspend, 
-              String passwd, String group, String agrp) {
+              String passwd, String group, String agrp, String email) {
         User u = add(userid); 
         if (u==null) {
             _conf.log().info("LocalUsers", "add: user '"+userid+"' already exists");
@@ -178,9 +178,12 @@ public class LocalUsers implements UserDb
             _conf.log().info("LocalUsers", "group '"+group+"' not found");
         u.setGroup(g);
         
+        if (email!=null)
+            u.setEmail(email);
+
         if (agrp==null)
             return u;
-        
+
         Group ag = _groups.get(agrp);
         if (ag == null)
             _conf.log().info("LocalUsers", "group '"+agrp+"' not found");    
@@ -190,10 +193,15 @@ public class LocalUsers implements UserDb
         return u;
     }
     
-    
+    public synchronized
+    User add (String userid, String name, boolean admin, boolean suspend,
+              String passwd, String group, String agrp)
+        { return add(userid, name, admin, suspend, passwd, group, agrp, null); }
+
+
     public synchronized 
     User add (String userid, String name, boolean admin, boolean suspend, String passwd, String group)
-        { return add(userid,name,admin,suspend,passwd,group,null); }
+        { return add(userid,name,admin,suspend,passwd,group, null); }
     
     
     

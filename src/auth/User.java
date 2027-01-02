@@ -30,13 +30,16 @@ public abstract class User {
     private String userid; 
     private String name = "";
     private String callsign = "";
+    private String email = "";
     
     public String  getIdent()             { return userid; }
     public void    setName(String n)      { name = n; }
     public String  getName()              { return name; }
     public void    setCallsign(String c)  { callsign = c.toUpperCase(); }
     public String  getCallsign()          { return callsign; }
-    
+    public void    setEmail(String e)     { email = e.toUpperCase(); }
+    public String  getEmail()             { return email; }
+
     public abstract Date    getLastUsed();
     public abstract void    setLastUsed(Date d);
     public abstract void    updateTime();

@@ -62,6 +62,7 @@ public interface UserDb extends ServerConfig.UserDb
     User add (String userid);
     User add (String userid, String name, boolean admin, boolean suspend, String passwd, String grp);
     User add (String userid, String name, boolean admin, boolean suspend, String passwd, String grp, String agrp);
+    User add (String userid, String name, boolean admin, boolean suspend, String passwd, String grp, String agrp, String email);
     void remove(String username);
     
     /* Should there be a default implementation of this? */
