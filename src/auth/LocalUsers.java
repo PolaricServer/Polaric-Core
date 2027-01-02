@@ -315,7 +315,8 @@ public class LocalUsers implements UserDb
                     + rmComma( x.getCallsign()) + ","
                     + rmComma( x.getGroup().getIdent() ) + "," 
                     + rmComma( x.getAltGroup().getIdent() ) + ","
-                    + x.isSuspended() )
+                    + x.isSuspended() + ","
+                    + rmComma(x.getEmail()))
                     ;
             }
             out.flush(); 
@@ -345,7 +346,7 @@ public class LocalUsers implements UserDb
                 String line = rd.readLine();
                 if (!line.startsWith("#") && line.length() > 1) {
                 
-                // userid, lastupd, operator, admin, name, callsign, group [,group2], suspend
+                // userid, lastupd, operator, admin, name, callsign, group [,group2], suspend [,email]
                 
                     String[] x = line.split(",");  
                     String userid = x[0].trim();
@@ -367,6 +368,7 @@ public class LocalUsers implements UserDb
                         group2 = x[7].trim();
                         suspend = ("true".equals(x[8].trim()));
                     }
+                    String email = x.length > 9 ? x[9].trim() : "";
                     Date   lastupd = ("null".equals(lu) ? null : xf.parse(x[1].trim()));
                     User u = new User(userid, lastupd); 
                     u.setAdmin(admin);
@@ -376,6 +378,7 @@ public class LocalUsers implements UserDb
                     if (group2 != null && !group2.equals(""))
                         u.setAltGroup(_groups.get(group2));
                     u.setSuspended(suspend); 
+                    u.setEmail(email);
                     _users.put(userid,u);
                 }
             }
